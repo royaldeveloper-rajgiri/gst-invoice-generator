@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GST Invoice Generator — Free, Private, No Sign-up</title>
+<meta name="description" content="Free GST invoice generator for Indian small businesses. CGST/SGST and IGST, discount, round-off, amount in words. Works fully in your browser — your data never leaves your device.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar no-print">
+  <div class="wrap topbar-inner">
+    <div>
+      <h1>GST Invoice Generator</h1>
+      <p class="tagline">Free invoice maker for Indian small businesses. No sign-up, no server.</p>
+    </div>
+    <div class="actions">
+      <button type="button" id="btnSample" class="btn btn-ghost">Load Sample</button>
+      <button type="button" id="btnClear" class="btn btn-ghost">Clear</button>
+      <button type="button" id="btnPrint" class="btn btn-primary">Print / Save as PDF</button>
+    </div>
+  </div>
+  <p class="wrap privacy-note" role="note">
+    Privacy: everything you type stays in this browser only (localStorage draft on your own device).
+    Nothing is sent to any server, because this tool has no backend at all.
+  </p>
+</header>
+
+<main class="wrap layout">
+  <!-- ======================= Editor ======================= -->
+  <section class="editor no-print" aria-label="Invoice details form">
+    <form id="invoiceForm" novalidate>
+      <fieldset>
+        <legend>Seller (your business)</legend>
+        <div class="grid">
+          <div class="field">
+            <label for="sellerName">Business name *</label>
+            <input id="sellerName" name="sellerName" type="text" autocomplete="organization" required>
+          </div>
+          <div class="field">
+            <label for="sellerGstin">GSTIN</label>
+            <input id="sellerGstin" name="sellerGstin" type="text" maxlength="15" placeholder="e.g. 09ABCDE1234F1Z5">
+          </div>
+          <div class="field field-wide">
+            <label for="sellerAddress">Address</label>
+            <textarea id="sellerAddress" name="sellerAddress" rows="2"></textarea>
+          </div>
+          <div class="field">
+            <label for="sellerPhone">Phone</label>
+            <input id="sellerPhone" name="sellerPhone" type="tel" autocomplete="tel">
+          </div>
+          <div class="field">
+            <label for="sellerEmail">Email</label>
+            <input id="sellerEmail" name="sellerEmail" type="email" autocomplete="email">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Buyer (customer)</legend>
+        <div class="grid">
+          <div class="field">
+            <label for="buyerName">Customer name *</label>
+            <input id="buyerName" name="buyerName" type="text" required>
+          </div>
+          <div class="field">
+            <label for="buyerGstin">Customer GSTIN</label>
+            <input id="buyerGstin" name="buyerGstin" type="text" maxlength="15">
+          </div>
+          <div class="field field-wide">
+            <label for="buyerAddress">Customer address</label>
+            <textarea id="buyerAddress" name="buyerAddress" rows="2"></textarea>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Invoice details</legend>
+        <div class="grid">
+          <div class="field">
+            <label for="invoiceNumber">Invoice number *</label>
+            <input id="invoiceNumber" name="invoiceNumber" type="text" required>
+          </div>
+          <div class="field">
+            <label for="invoiceDate">Invoice date *</label>
+            <input id="invoiceDate" name="invoiceDate" type="date" required>
+          </div>
+          <div class="field">
+            <label for="dueDate">Due date</label>
+            <input id="dueDate" name="dueDate" type="date">
+          </div>
+          <div class="field">
+            <label for="taxMode">Tax type</label>
+            <select id="taxMode" name="taxMode">
+              <option value="intra">Same state — CGST + SGST</option>
+              <option value="inter">Other state — IGST</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="discountPercent">Discount %</label>
+            <input id="discountPercent" name="discountPercent" type="number" min="0" max="100" step="0.01" value="0">
+          </div>
+          <div class="field field-check">
+            <input id="roundOff" name="roundOff" type="checkbox" checked>
+            <label for="roundOff">Round off total to nearest rupee</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Items</legend>
+        <div id="itemsContainer"></div>
+        <button type="button" id="btnAddItem" class="btn btn-ghost">+ Add Item</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Notes</legend>
+        <div class="field">
+          <label for="notes">Notes / payment terms</label>
+          <textarea id="notes" name="notes" rows="2" placeholder="e.g. Payment within 7 days. Thank you for your business."></textarea>
+        </div>
+      </fieldset>
+
+      <p id="formError" class="form-error" role="alert" hidden></p>
+      <p id="draftStatus" class="draft-status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <!-- ======================= Preview / printable invoice ======================= -->
+  <section class="preview" aria-label="Invoice preview">
+    <article id="invoiceSheet" class="sheet">
+      <header class="sheet-head">
+        <div>
+          <h2 id="pvSellerName">Your Business</h2>
+          <p id="pvSellerAddress" class="muted"></p>
+          <p id="pvSellerContact" class="muted"></p>
+          <p id="pvSellerGstin" class="muted"></p>
+        </div>
+        <div class="sheet-title">
+          <h3>TAX INVOICE</h3>
+          <p>Invoice No: <strong id="pvInvoiceNumber">—</strong></p>
+          <p>Date: <span id="pvInvoiceDate">—</span></p>
+          <p id="pvDueRow">Due Date: <span id="pvDueDate">—</span></p>
+        </div>
+      </header>
+
+      <div class="billed-to">
+        <h4>Billed To</h4>
+        <p><strong id="pvBuyerName">Customer</strong></p>
+        <p id="pvBuyerAddress" class="muted"></p>
+        <p id="pvBuyerGstin" class="muted"></p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Item</th>
+              <th scope="col">HSN/SAC</th>
+              <th scope="col" class="num">Qty</th>
+              <th scope="col" class="num">Rate (Rs.)</th>
+              <th scope="col" class="num">GST %</th>
+              <th scope="col" class="num">Amount (Rs.)</th>
+            </tr>
+          </thead>
+          <tbody id="pvItemsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="totals">
+        <div class="words">
+          <h4>Amount in Words</h4>
+          <p id="pvAmountWords">Zero Rupees Only</p>
+          <p id="pvNotes" class="muted"></p>
+        </div>
+        <table class="totals-table" aria-label="Invoice totals">
+          <tbody id="pvTotalsBody"></tbody>
+        </table>
+      </div>
+
+      <footer class="sheet-foot">
+        <p class="muted">This is a computer-generated invoice.</p>
+        <div class="sign-box">
+          <p>For <span id="pvSignName">Your Business</span></p>
+          <p class="sign-line">Authorised Signatory</p>
+        </div>
+      </footer>
+    </article>
+  </section>
+</main>
+
+<footer class="page-foot no-print">
+  <p>Built by Raj Giri, <a href="https://royalwebservice.in" target="_blank" rel="noopener">Royal Web Service</a>, Gorakhpur. Free and open source under the MIT License.</p>
+</footer>
+
+<script src="js/logic.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

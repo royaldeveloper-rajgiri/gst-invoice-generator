@@ -1,0 +1,21 @@
+# Dependencies (this project has none, but keep the repo clean)
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+
+# Logs and local env
+*.log
+.env
+.env.*
+
+# Generated invoices / exports — never commit customer data
+*.pdf
+invoices/
+exports/
