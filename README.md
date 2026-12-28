@@ -1,5 +1,9 @@
 # GST Invoice Generator
 
+**Live demo:** https://royaldeveloper-rajgiri.github.io/gst-invoice-generator/
+
+
+
 A free, privacy-first GST invoice generator for Indian small businesses — freelancers, shops, agencies and service providers who need a clean tax invoice without sign-up, ads or a server.
 
 **Your data never leaves your browser.** There is no backend, no account, no tracking and no external script. The draft is saved only in your own browser's `localStorage`, on your own device.
