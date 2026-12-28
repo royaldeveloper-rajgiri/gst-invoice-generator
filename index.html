@@ -17,11 +17,14 @@
     <div class="actions">
       <button type="button" id="btnSample" class="btn btn-ghost">Load Sample</button>
       <button type="button" id="btnClear" class="btn btn-ghost">Clear</button>
+      <button type="button" id="btnExport" class="btn btn-ghost">Export Backup</button>
+      <button type="button" id="btnImport" class="btn btn-ghost">Import Backup</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
       <button type="button" id="btnPrint" class="btn btn-primary">Print / Save as PDF</button>
     </div>
   </div>
   <p class="wrap privacy-note" role="note">
-    Privacy: everything you type stays in this browser only (localStorage draft on your own device).
+    Privacy: everything you type stays in this browser only (localStorage draft on your own device). Export a backup before clearing browser data, or the draft will be lost.
     Nothing is sent to any server, because this tool has no backend at all.
   </p>
 </header>

@@ -374,6 +374,34 @@
     window.print();
   });
 
+
+  /* ---------------- Backup export / import (JSON, on-device) ---------------- */
+  el("btnExport").addEventListener("click", function () {
+    var backup = { app: "gst-invoice-generator", version: 1, exportedAt: new Date().toISOString(), draft: readState() };
+    var blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "gst-invoice-backup-" + todayISO() + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    el("draftStatus").textContent = "Backup exported. Keep the JSON file safe.";
+  });
+  el("btnImport").addEventListener("click", function () { el("importFile").click(); });
+  el("importFile").addEventListener("change", function () {
+    var file = el("importFile").files[0];
+    if (!file) return;
+    file.text().then(function (text) {
+      var data = JSON.parse(text);
+      var state = data && data.draft ? data.draft : data;
+      if (!state || typeof state !== "object" || !Array.isArray(state.items)) throw new Error("bad backup");
+      writeState(state); hideError(); update();
+      el("draftStatus").textContent = "Backup imported and saved on this device.";
+    }).catch(function () {
+      el("draftStatus").textContent = "That file is not a valid GST Invoice backup.";
+    });
+    el("importFile").value = "";
+  });
+
   TEXT_FIELDS.forEach(function (id) {
     el(id).addEventListener("input", update);
     el(id).addEventListener("change", update);
